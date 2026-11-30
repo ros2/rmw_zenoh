@@ -2,6 +2,17 @@
 Changelog for package rmw_zenoh_cpp
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Make rmw_send_response take a const response (`#1100 <https://github.com/ros2/rmw_zenoh/issues/1100>`_)
+* Wake every wait set an entity is attached to (`#1110 <https://github.com/ros2/rmw_zenoh/issues/1110>`_)
+* Report a failed session close instead of throwing from rmw_shutdown (`#1105 <https://github.com/ros2/rmw_zenoh/issues/1105>`_)
+* Initialize the QoS profile returned by keyexpr_to_qos() (`#1108 <https://github.com/ros2/rmw_zenoh/issues/1108>`_)
+* Stamp one sequence number per buffer-aware publication (`#1079 <https://github.com/ros2/rmw_zenoh/issues/1079>`_)
+* Fail serialized takes of messages received through a buffer backend (`#1097 <https://github.com/ros2/rmw_zenoh/issues/1097>`_)
+* Reject malformed data instead of letting std::length_error escape (`#1095 <https://github.com/ros2/rmw_zenoh/issues/1095>`_)
+* Contributors: Maurice Alexander Purnawan, Patrick Roncagliolo, Rahul Seervi, Tomoya Fujita, Yuyuan Yuan, yadunund
+
 0.14.1 (2026-11-03)
 -------------------
 * Report the written length in rmw_serialize (`#1092 <https://github.com/ros2/rmw_zenoh/issues/1092>`_)
