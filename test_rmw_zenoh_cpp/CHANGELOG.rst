@@ -2,8 +2,8 @@
 Changelog for package test_rmw_zenoh_cpp
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.14.2 (2026-11-30)
+-------------------
 * Avoid GCC 14 -Wstringop-overread in sequence number test (`#1106 <https://github.com/ros2/rmw_zenoh/issues/1106>`_)
 * Stamp one sequence number per buffer-aware publication (`#1079 <https://github.com/ros2/rmw_zenoh/issues/1079>`_)
 * Reject malformed data instead of letting std::length_error escape (`#1095 <https://github.com/ros2/rmw_zenoh/issues/1095>`_)

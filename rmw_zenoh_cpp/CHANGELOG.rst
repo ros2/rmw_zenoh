@@ -2,8 +2,8 @@
 Changelog for package rmw_zenoh_cpp
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.14.2 (2026-11-30)
+-------------------
 * Make rmw_send_response take a const response (`#1100 <https://github.com/ros2/rmw_zenoh/issues/1100>`_)
 * Wake every wait set an entity is attached to (`#1110 <https://github.com/ros2/rmw_zenoh/issues/1110>`_)
 * Report a failed session close instead of throwing from rmw_shutdown (`#1105 <https://github.com/ros2/rmw_zenoh/issues/1105>`_)
