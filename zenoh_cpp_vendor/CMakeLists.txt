@@ -21,7 +21,14 @@ else()
   # Note: the list of features are separated with whitespaces.
   # However, if you want to add other cargo build flags, use "$<SEMICOLON>" as separator and not ";" as the
   # latter is a list separater in cmake and hence the string will be split into two when expanded.
-  set(ZENOHC_CARGO_FLAGS "--features=shared-memory zenoh/transport_serial")
+  # Extra zenoh-c features (space separated), e.g. "stats" for the admin-space
+  # traffic counters (?_stats=true, /metrics). Default from $ENV{ZENOHC_EXTRA_FEATURES}.
+  set(_zenohc_extra_features_default "$ENV{ZENOHC_EXTRA_FEATURES}")
+  set(ZENOHC_EXTRA_FEATURES "${_zenohc_extra_features_default}" CACHE STRING
+    "Additional zenoh-c cargo features, space separated (e.g. stats)")
+  string(STRIP "shared-memory zenoh/transport_serial ${ZENOHC_EXTRA_FEATURES}" _zenohc_features)
+  message(STATUS "zenoh-c cargo features: ${_zenohc_features}")
+  set(ZENOHC_CARGO_FLAGS "--features=${_zenohc_features}")
 
   include(get_cargo_version.cmake)
   get_cargo_version()
