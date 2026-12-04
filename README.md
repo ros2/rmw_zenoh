@@ -38,7 +38,7 @@ sudo apt update && sudo apt install ros-<DISTRO>-rmw-zenoh-cpp # replace <DISTRO
 
 > [!NOTE]
 > By default, we vendor and compile `zenoh-cpp` with a subset of `zenoh` features.
-Additional `zenoh-c` features can be enabled with the `ZENOHC_EXTRA_FEATURES` CMake argument (or environment variable), as a space-separated list, e.g. `--cmake-args -DZENOHC_EXTRA_FEATURES=stats`.
+Additional `zenoh-c` features can be enabled with the `ZENOHC_EXTRA_FEATURES` CMake argument, as a space-separated list, e.g. `--cmake-args -DZENOHC_EXTRA_FEATURES=stats`.
 The `USE_SYSTEM_ZENOH` CMake argument can be used to use non-vendored system libraries instead.
 The user must ensure that the non-vendored libraries are found by CMake and provide the necessary features (e.g., shared-memory support).
 See [zenoh_cpp_vendor/CMakeLists.txt](./zenoh_cpp_vendor/CMakeLists.txt) for more details.
