@@ -2,6 +2,15 @@
 Changelog for package rmw_zenoh_cpp
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+0.10.9 (2026-12-08)
+-------------------
+
+* Wake every wait set an entity is attached to (`#1110 <https://github.com/ros2/rmw_zenoh/issues/1110>`_) (`#1116 <https://github.com/ros2/rmw_zenoh/issues/1116>`_)
+* Report a failed session close as ``RMW_RET_ERROR`` instead of throwing from ``rmw_shutdown`` (`#1105 <https://github.com/ros2/rmw_zenoh/issues/1105>`_) (`#1111 <https://github.com/ros2/rmw_zenoh/issues/1111>`_)
+* Rebind ``EndpointInfoStorage`` strings on copy and move (`#1091 <https://github.com/ros2/rmw_zenoh/issues/1091>`_) (`#1099 <https://github.com/ros2/rmw_zenoh/issues/1099>`_)
+* Stamp one sequence number per buffer-aware publication (`#1079 <https://github.com/ros2/rmw_zenoh/issues/1079>`_) (`#1103 <https://github.com/ros2/rmw_zenoh/issues/1103>`_)
+* Contributors: Alejandro Hernández Cordero, Maurice Alexander Purnawan, Rahul Seervi, Yuyuan Yuan, yadunund
+
 0.10.8 (2026-11-03)
 -------------------
 * fix: release lock before calling into DataCallbackManager (`#1061 <https://github.com/ros2/rmw_zenoh/issues/1061>`_) (`#1096 <https://github.com/ros2/rmw_zenoh/issues/1096>`_)
