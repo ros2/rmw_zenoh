@@ -14,8 +14,8 @@
 
 #include <gtest/gtest.h>
 
+#include <cstddef>
 #include <cstdint>
-#include <numeric>
 #include <string>
 #include <vector>
 
@@ -78,11 +78,6 @@ struct EventRecorder
     graph_cache.set_qos_event_callback(
       entity->gid_hash(), type, [this](int32_t change) {changes.push_back(change);});
   }
-
-  int32_t sum() const
-  {
-    return std::accumulate(changes.begin(), changes.end(), 0);
-  }
 };
 
 class TestGraphCacheMatchedEvents : public ::testing::Test
@@ -123,6 +118,21 @@ TEST_F(TestGraphCacheMatchedEvents, RemotePublisherWithDifferentTypeHashIsNotMat
   EXPECT_TRUE(sub_matched.changes.empty());
 }
 
+TEST_F(TestGraphCacheMatchedEvents, RemoteSubscriptionWithDifferentTypeHashIsNotMatched)
+{
+  ConstEntityPtr local_pub = make_endpoint(local_zid_, "1", EntityType::Publisher, kTypeHashA);
+  ConstEntityPtr remote_sub = make_endpoint(
+    remote_zid_, "2", EntityType::Subscription, kTypeHashB);
+  EventRecorder pub_matched;
+  pub_matched.listen(graph_cache_, local_pub, rmw_zenoh_cpp::ZENOH_EVENT_PUBLICATION_MATCHED);
+
+  graph_cache_.parse_put(local_pub->liveliness_keyexpr());
+  graph_cache_.parse_put(remote_sub->liveliness_keyexpr());
+  // Removing a subscription that was never matched must not decrement the matched count.
+  graph_cache_.parse_del(remote_sub->liveliness_keyexpr());
+  EXPECT_TRUE(pub_matched.changes.empty());
+}
+
 TEST_F(TestGraphCacheMatchedEvents, NewPublisherIsNotMatchedWithDifferentTypeHash)
 {
   ConstEntityPtr remote_sub_a = make_endpoint(
@@ -158,9 +168,10 @@ TEST_F(TestGraphCacheMatchedEvents, NewPublisherIsCountedOnceOverQosSettings)
   graph_cache_.parse_put(remote_sub_reliable->liveliness_keyexpr());
   graph_cache_.parse_put(remote_sub_best_effort->liveliness_keyexpr());
   graph_cache_.parse_put(local_pub->liveliness_keyexpr());
-  EXPECT_EQ(pub_matched.sum(), 2);
+  // The matches are reported once and not once per qos setting.
+  EXPECT_EQ(pub_matched.changes, std::vector<int32_t>({2}));
 
   graph_cache_.parse_del(remote_sub_reliable->liveliness_keyexpr());
   graph_cache_.parse_del(remote_sub_best_effort->liveliness_keyexpr());
-  EXPECT_EQ(pub_matched.sum(), 0);
+  EXPECT_EQ(pub_matched.changes, std::vector<int32_t>({2, -1, -1}));
 }
