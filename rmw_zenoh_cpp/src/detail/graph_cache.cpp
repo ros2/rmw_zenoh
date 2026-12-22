@@ -513,11 +513,9 @@ void GraphCache::update_topic_map_for_del(
   }
 
   // Decrement the relevant counters. If both counters are 0 remove from cache.
-  if (is_pub) {
-    cache_topic_qos_it->second->pubs_.erase(entity);
-  } else {
+  const std::size_t erased_count = is_pub ?
+    cache_topic_qos_it->second->pubs_.erase(entity) :
     cache_topic_qos_it->second->subs_.erase(entity);
-  }
   // If after removing the entity, the parent map is empty, then remove parent
   // map.
   if (cache_topic_qos_it->second->pubs_.empty() &&
@@ -525,8 +523,9 @@ void GraphCache::update_topic_map_for_del(
   {
     cache_topic_type_it->second.erase(qos_str);
   }
-  // Check for matched events
-  if (report_events) {
+  // Check for matched events. The token for the deletion of an entity may be received before
+  // the one for its creation, and an entity that was never added was never matched.
+  if (report_events && erased_count > 0) {
     handle_matched_events_for_del(
       entity,
       cache_topic_type_it->second);

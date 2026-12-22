@@ -133,6 +133,41 @@ TEST_F(TestGraphCacheMatchedEvents, RemoteSubscriptionWithDifferentTypeHashIsNot
   EXPECT_TRUE(pub_matched.changes.empty());
 }
 
+TEST_F(TestGraphCacheMatchedEvents, RemovingUnknownPublisherIsNotReported)
+{
+  ConstEntityPtr local_sub = make_endpoint(local_zid_, "1", EntityType::Subscription, kTypeHashA);
+  ConstEntityPtr remote_node = Entity::make(
+    remote_zid_, "2", "2", EntityType::Node, NodeInfo(kDomainId, "/", "node_2", "/"));
+  ASSERT_NE(remote_node, nullptr);
+  ConstEntityPtr remote_pub = make_endpoint(remote_zid_, "2", EntityType::Publisher, kTypeHashA);
+  EventRecorder sub_matched;
+  sub_matched.listen(graph_cache_, local_sub, rmw_zenoh_cpp::ZENOH_EVENT_SUBSCRIPTION_MATCHED);
+
+  graph_cache_.parse_put(local_sub->liveliness_keyexpr());
+  graph_cache_.parse_put(remote_node->liveliness_keyexpr());
+  // The node is known, but the token for the deletion of its publisher arrives before the one
+  // for its creation.
+  graph_cache_.parse_del(remote_pub->liveliness_keyexpr());
+  EXPECT_TRUE(sub_matched.changes.empty());
+}
+
+TEST_F(TestGraphCacheMatchedEvents, RemovingUnknownSubscriptionIsNotReported)
+{
+  ConstEntityPtr local_pub = make_endpoint(local_zid_, "1", EntityType::Publisher, kTypeHashA);
+  ConstEntityPtr remote_node = Entity::make(
+    remote_zid_, "2", "2", EntityType::Node, NodeInfo(kDomainId, "/", "node_2", "/"));
+  ASSERT_NE(remote_node, nullptr);
+  ConstEntityPtr remote_sub = make_endpoint(
+    remote_zid_, "2", EntityType::Subscription, kTypeHashA);
+  EventRecorder pub_matched;
+  pub_matched.listen(graph_cache_, local_pub, rmw_zenoh_cpp::ZENOH_EVENT_PUBLICATION_MATCHED);
+
+  graph_cache_.parse_put(local_pub->liveliness_keyexpr());
+  graph_cache_.parse_put(remote_node->liveliness_keyexpr());
+  graph_cache_.parse_del(remote_sub->liveliness_keyexpr());
+  EXPECT_TRUE(pub_matched.changes.empty());
+}
+
 TEST_F(TestGraphCacheMatchedEvents, NewPublisherIsNotMatchedWithDifferentTypeHash)
 {
   ConstEntityPtr remote_sub_a = make_endpoint(
