@@ -285,8 +285,8 @@ void GraphCache::handle_matched_events_for_put(
   if (match_count_for_entity > static_cast<std::size_t>(std::numeric_limits<int32_t>::max())) {
     RMW_ZENOH_LOG_ERROR_NAMED(
       "rmw_zenoh_cpp",
-      "Too many matched entities; assuming 0. Report this bug.");
-    match_count_for_entity = 0;
+      "Too many matched entities; assuming INT32_MAX. Report this bug.");
+    match_count_for_entity = static_cast<std::size_t>(std::numeric_limits<int32_t>::max());
   }
   // Update event counters for the new entity once, with the matches over all qos settings.
   if (is_entity_local(*entity) && match_count_for_entity > 0) {
