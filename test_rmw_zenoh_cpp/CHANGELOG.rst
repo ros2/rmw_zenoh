@@ -2,6 +2,9 @@
 Changelog for package test_rmw_zenoh_cpp
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 0.14.2 (2026-11-30)
 -------------------
 * Avoid GCC 14 -Wstringop-overread in sequence number test (`#1106 <https://github.com/ros2/rmw_zenoh/issues/1106>`_)

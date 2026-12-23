@@ -2,6 +2,25 @@
 Changelog for package zenoh_cpp_vendor
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Allow enabling additional zenoh-c features (`#1122 <https://github.com/ros2/rmw_zenoh/issues/1122>`_)
+  * Allow enabling additional zenoh-c features
+  ZENOHC_CARGO_FLAGS is set with a plain set(), which hides any value
+  passed with -D, so the override documented in the README has no effect.
+  Add a ZENOHC_EXTRA_FEATURES cache variable, appended to the default
+  feature list. Its default comes from the environment variable of the
+  same name, else it is empty, which keeps the current build. For example
+  -DZENOHC_EXTRA_FEATURES=stats enables the zenoh statistics in the admin
+  space without repeating the default features.
+  * Address review: trim ZENOHC_EXTRA_FEATURES handling
+  Drop the environment variable default (only read on the first
+  configure), the STRIP (cargo ignores the trailing space), the status
+  message (zenoh-c already prints ZENOHC_CARGO_FLAGS) and the extra
+  comment. Update the README note accordingly.
+  ---------
+* Contributors: Patrick Roncagliolo
+
 0.14.2 (2026-11-30)
 -------------------
 
