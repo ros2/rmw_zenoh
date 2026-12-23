@@ -2,8 +2,8 @@
 Changelog for package zenoh_cpp_vendor
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.10.10 (2026-12-23)
+--------------------
 * Allow enabling additional zenoh-c features (`#1122 <https://github.com/ros2/rmw_zenoh/issues/1122>`_) (`#1123 <https://github.com/ros2/rmw_zenoh/issues/1123>`_)
   ZENOHC_CARGO_FLAGS is set with a plain set(), which hides any value
   passed with -D, so the override documented in the README has no effect.
