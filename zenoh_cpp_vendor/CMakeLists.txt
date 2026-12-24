@@ -27,13 +27,12 @@ else()
   include(get_cargo_version.cmake)
   get_cargo_version()
 
-  # zenoh version:     https://github.com/eclipse-zenoh/zenoh/commit/9fcd9cb5d364192c3e8a27e66de76f4bc750d1d5
-  # zenoh-c version:   https://github.com/eclipse-zenoh/zenoh-c/commit/07b0d432121933cb368528153df000463292635d
-  # zenoh-cpp version: https://github.com/eclipse-zenoh/zenoh-cpp/commit/1e343e61b92a73af3bc247c178214bcc1042c34c
-  # This corresponds to zenoh-c 1.10.1 plus few fixes, including https://github.com/eclipse-zenoh/zenoh/pull/2779
-  # and few changes to build with Rust 1.75.
-  set(zenoh_c_commit 07b0d432121933cb368528153df000463292635d)
-  set(zenoh_cpp_commit 1e343e61b92a73af3bc247c178214bcc1042c34c)
+  # zenoh version:     https://github.com/eclipse-zenoh/zenoh/commit/cc839802639e3b7ebea50990f7a819fe8990b0fe
+  # zenoh-c version:   https://github.com/eclipse-zenoh/zenoh-c/commit/363554eef1a52b1c59a37fc2c8aa87ec1aa8e52e
+  # zenoh-cpp version: https://github.com/eclipse-zenoh/zenoh-cpp/commit/20eb0bef670e150d3750ca0739dcb28cd7909e2e
+  # zenoh 1.10.2
+  set(zenoh_c_commit 363554eef1a52b1c59a37fc2c8aa87ec1aa8e52e)
+  set(zenoh_cpp_commit 20eb0bef670e150d3750ca0739dcb28cd7909e2e)
 
   ament_vendor(zenoh_c_vendor
     VCS_URL https://github.com/eclipse-zenoh/zenoh-c.git
