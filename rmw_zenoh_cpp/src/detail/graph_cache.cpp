@@ -249,67 +249,51 @@ void GraphCache::handle_matched_events_for_put(
     return;
   }
   const bool is_pub = is_entity_pub(*entity);
+  // Only entities with the same key expression exchange data. The key expression contains
+  // the type hash, so entities of the same topic and type name with a different type hash
+  // are not matched.
+  const std::string & topic_keyexpr = entity->topic_info()->topic_keyexpr_;
   // The entity added may be local with callbacks registered but there
   // may be other local entities in the graph that are matched.
-  int32_t match_count_for_entity = 0;
+  std::size_t match_count_for_entity = 0;
   for (const auto & [_, topic_data_ptr] : topic_qos_map) {
     if (is_pub) {
-      // Count the number of matching subs for each set of qos settings.
-      std::size_t sub_size = topic_data_ptr->subs_.size();
-      if (sub_size > std::numeric_limits<int32_t>::max()) {
-        RMW_ZENOH_LOG_ERROR_NAMED(
-          "rmw_zenoh_cpp",
-          "Too many subscriptions on publisher; assuming 0. Report this bug.");
-        sub_size = 0;
-      }
-      match_count_for_entity += static_cast<int32_t>(sub_size);
-      // Also iterate through the subs to check if any are local and if update event counters.
+      // Count the matching subs for each set of qos settings and update the event counters
+      // of the ones that are local.
       for (liveliness::ConstEntityPtr sub_entity : topic_data_ptr->subs_) {
-        // Update counters only if key expressions match.
-        if (entity->topic_info()->topic_keyexpr_ ==
-          sub_entity->topic_info().value().topic_keyexpr_)
-        {
+        if (topic_keyexpr == sub_entity->topic_info().value().topic_keyexpr_) {
+          ++match_count_for_entity;
           if (is_entity_local(*sub_entity)) {
             update_event_counters(sub_entity, ZENOH_EVENT_SUBSCRIPTION_MATCHED, 1);
           }
         }
       }
-      // Update event counters for the new entity.
-      if (is_entity_local(*entity) && match_count_for_entity > 0) {
-        update_event_counters(entity,
-          ZENOH_EVENT_PUBLICATION_MATCHED,
-          match_count_for_entity);
-      }
     } else {
       // Entity is a sub.
-      // Count the number of matching pubs for each set of qos settings.
-      std::size_t pub_size = topic_data_ptr->pubs_.size();
-      if (pub_size > std::numeric_limits<int32_t>::max()) {
-        RMW_ZENOH_LOG_ERROR_NAMED(
-          "rmw_zenoh_cpp",
-          "Too many publishers on subscription; assuming 0. Report this bug.");
-        pub_size = 0;
-      }
-      match_count_for_entity += static_cast<int32_t>(pub_size);
-      // Also iterate through the pubs to check if any are local and if update event counters.
+      // Count the matching pubs for each set of qos settings and update the event counters
+      // of the ones that are local.
       for (liveliness::ConstEntityPtr pub_entity : topic_data_ptr->pubs_) {
-        // Update counters only if key expressions match.
-        if (entity->topic_info()->topic_keyexpr_ ==
-          pub_entity->topic_info().value().topic_keyexpr_)
-        {
+        if (topic_keyexpr == pub_entity->topic_info().value().topic_keyexpr_) {
+          ++match_count_for_entity;
           if (is_entity_local(*pub_entity)) {
             update_event_counters(pub_entity, ZENOH_EVENT_PUBLICATION_MATCHED, 1);
           }
         }
       }
-      // Update event counters for the new entity.
-      if (is_entity_local(*entity) && match_count_for_entity > 0) {
-        update_event_counters(
-          entity,
-          ZENOH_EVENT_SUBSCRIPTION_MATCHED,
-          match_count_for_entity);
-      }
     }
+  }
+  if (match_count_for_entity > static_cast<std::size_t>(std::numeric_limits<int32_t>::max())) {
+    RMW_ZENOH_LOG_ERROR_NAMED(
+      "rmw_zenoh_cpp",
+      "Too many matched entities; assuming INT32_MAX. Report this bug.");
+    match_count_for_entity = static_cast<std::size_t>(std::numeric_limits<int32_t>::max());
+  }
+  // Update event counters for the new entity once, with the matches over all qos settings.
+  if (is_entity_local(*entity) && match_count_for_entity > 0) {
+    update_event_counters(
+      entity,
+      is_pub ? ZENOH_EVENT_PUBLICATION_MATCHED : ZENOH_EVENT_SUBSCRIPTION_MATCHED,
+      static_cast<int32_t>(match_count_for_entity));
   }
 }
 
@@ -324,11 +308,15 @@ void GraphCache::handle_matched_events_for_del(
   if (!entity->topic_info().has_value()) {
     return;
   }
+  // Only the entities with the same key expression were matched with the removed entity.
+  const std::string & topic_keyexpr = entity->topic_info()->topic_keyexpr_;
   if (is_entity_pub(*entity)) {
-    // Notify any local subs of a matched event with change -1.
+    // Notify any matched local subs of a matched event with change -1.
     for (const auto & [_, topic_data_ptr] : topic_qos_map) {
       for (liveliness::ConstEntityPtr sub_entity : topic_data_ptr->subs_) {
-        if (is_entity_local(*sub_entity)) {
+        if (is_entity_local(*sub_entity) &&
+          topic_keyexpr == sub_entity->topic_info().value().topic_keyexpr_)
+        {
           update_event_counters(
             sub_entity,
             ZENOH_EVENT_SUBSCRIPTION_MATCHED,
@@ -337,10 +325,12 @@ void GraphCache::handle_matched_events_for_del(
       }
     }
   } else {
-    // Notify any local pubs of a matched event with change -1.
+    // Notify any matched local pubs of a matched event with change -1.
     for (const auto & [_, topic_data_ptr] : topic_qos_map) {
       for (liveliness::ConstEntityPtr pub_entity : topic_data_ptr->pubs_) {
-        if (is_entity_local(*pub_entity)) {
+        if (is_entity_local(*pub_entity) &&
+          topic_keyexpr == pub_entity->topic_info().value().topic_keyexpr_)
+        {
           update_event_counters(
             pub_entity,
             ZENOH_EVENT_PUBLICATION_MATCHED,
@@ -523,11 +513,9 @@ void GraphCache::update_topic_map_for_del(
   }
 
   // Decrement the relevant counters. If both counters are 0 remove from cache.
-  if (is_pub) {
-    cache_topic_qos_it->second->pubs_.erase(entity);
-  } else {
+  const std::size_t erased_count = is_pub ?
+    cache_topic_qos_it->second->pubs_.erase(entity) :
     cache_topic_qos_it->second->subs_.erase(entity);
-  }
   // If after removing the entity, the parent map is empty, then remove parent
   // map.
   if (cache_topic_qos_it->second->pubs_.empty() &&
@@ -535,8 +523,9 @@ void GraphCache::update_topic_map_for_del(
   {
     cache_topic_type_it->second.erase(qos_str);
   }
-  // Check for matched events
-  if (report_events) {
+  // Check for matched events. The token for the deletion of an entity may be received before
+  // the one for its creation, and an entity that was never added was never matched.
+  if (report_events && erased_count > 0) {
     handle_matched_events_for_del(
       entity,
       cache_topic_type_it->second);
