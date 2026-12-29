@@ -879,6 +879,7 @@ rmw_ret_t GraphCache::publisher_count_matched_subscriptions(
   // TODO(Yadunund): Replace this logic by returning a number that is tracked once
   // we support matched qos events.
   *subscription_count = 0;
+  std::lock_guard<std::mutex> lock(graph_mutex_);
   GraphNode::TopicMap::const_iterator topic_it = graph_topics_.find(pub_topic_info.name_);
   if (topic_it != graph_topics_.end()) {
     GraphNode::TopicTypeMap::const_iterator topic_data_it = topic_it->second.find(
@@ -913,6 +914,7 @@ rmw_ret_t GraphCache::subscription_count_matched_publishers(
   // TODO(Yadunund): Replace this logic by returning a number that is tracked once
   // we support matched qos events.
   *publisher_count = 0;
+  std::lock_guard<std::mutex> lock(graph_mutex_);
   GraphNode::TopicMap::const_iterator topic_it = graph_topics_.find(sub_topic_info.name_);
   if (topic_it != graph_topics_.end()) {
     GraphNode::TopicTypeMap::const_iterator topic_data_it = topic_it->second.find(
