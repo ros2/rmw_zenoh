@@ -112,6 +112,17 @@ if(BUILD_TESTING)
     ${std_msgs_TARGETS}
     ament_cmake_ros_core::ament_ros_defaults
   )
+
+  ament_add_ros_isolated_gtest(test_matched_count_during_graph_change
+    test/test_matched_count_during_graph_change.cpp
+    TIMEOUT 120
+    ENV RMW_IMPLEMENTATION=rmw_zenoh_cpp)
+  target_link_libraries(test_matched_count_during_graph_change
+    rclcpp::rclcpp
+    rmw_zenoh_cpp::rmw_zenoh_cpp
+    ${test_msgs_TARGETS}
+    ament_cmake_ros_core::ament_ros_defaults
+  )
 endif()
 
 ament_package()
