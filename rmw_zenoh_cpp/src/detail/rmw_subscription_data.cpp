@@ -675,6 +675,11 @@ void SubscriptionData::on_publisher_discovered(const liveliness::Entity & entity
     if (is_shutdown_ || !graph_cache_ || !graph_cache_->contains_publisher(entity)) {
       return;
     }
+    for (const auto & existing : discovered_publishers_) {
+      if (std::memcmp(existing.gid.data, pub_gid.data, RMW_GID_STORAGE_SIZE) == 0) {
+        return;
+      }
+    }
     PublisherInfo pub_info;
     pub_info.gid = pub_gid;
     pub_info.endpoint_key.clear();
@@ -1229,13 +1234,6 @@ void SubscriptionData::set_on_new_message_callback(
 std::shared_ptr<GraphCache> SubscriptionData::graph_cache() const
 {
   return graph_cache_;
-}
-
-//==============================================================================
-size_t SubscriptionData::discovered_publishers_count() const
-{
-  std::lock_guard<std::mutex> lock(mutex_);
-  return discovered_publishers_.size();
 }
 
 }  // namespace rmw_zenoh_cpp

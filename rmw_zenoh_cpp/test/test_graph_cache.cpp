@@ -29,7 +29,7 @@ rmw_zenoh_cpp::GraphCache make_test_graph_cache()
 {
   z_id_t zid = {0};
   zid.id[0] = 0x42;
-  return rmw_zenoh_cpp::GraphCache(zenoh::Id(zid));
+  return rmw_zenoh_cpp::GraphCache(zenoh::interop::into_copyable_cpp_obj<zenoh::Id>(zid));
 }
 }  // namespace
 
@@ -52,7 +52,7 @@ TEST(TestGraphCache, PublisherRemovalCallbackInvokedOnParseDel)
 
   const std::string pub_token =
     "@ros2_lv/0/session99/0/1/MP/%/%/my_test_node/%test_pub_removal_topic/"
-    "std_msgs::msg::dds_::String_/RIHS01_abc123/::,10:,:,:,/backends:cpu:;cuda:meta";
+    "std_msgs::msg::dds_::String_/RIHS01_abc123/::,10:,:,:,,/backends:cpu:;cuda:meta";
 
   auto entity = rmw_zenoh_cpp::liveliness::Entity::make(pub_token);
   ASSERT_NE(entity, nullptr);
@@ -89,7 +89,7 @@ TEST(TestGraphCache, NodeRemovalTriggersPublisherRemovalCallback)
 
   const std::string pub_token =
     "@ros2_lv/0/session99/0/1/MP/%/%/cascade_node/%test_node_cascade_topic/"
-    "std_msgs::msg::dds_::String_/RIHS01_abc123/::,10:,:,:,/backends:cpu:";
+    "std_msgs::msg::dds_::String_/RIHS01_abc123/::,10:,:,:,,/backends:cpu:";
   const std::string node_token =
     "@ros2_lv/0/session99/0/0/NN/%/%/cascade_node";
 
@@ -127,7 +127,7 @@ TEST(TestGraphCache, UnregisterPublisherRemovalCallback)
 
   const std::string pub_token =
     "@ros2_lv/0/session99/0/1/MP/%/%/unreg_node/%test_unreg_topic/"
-    "std_msgs::msg::dds_::String_/RIHS01_abc123/::,10:,:,:,/backends:cpu:";
+    "std_msgs::msg::dds_::String_/RIHS01_abc123/::,10:,:,:,,/backends:cpu:";
 
   cache.parse_put(pub_token);
   cache.parse_del(pub_token);
@@ -162,7 +162,7 @@ TEST(TestGraphCache, MultipleSubscribersReceivePublisherRemoval)
 
   const std::string pub_token =
     "@ros2_lv/0/session99/0/1/MP/%/%/multi_node/%test_multi_sub_topic/"
-    "std_msgs::msg::dds_::String_/RIHS01_abc123/::,10:,:,:,/backends:cpu:";
+    "std_msgs::msg::dds_::String_/RIHS01_abc123/::,10:,:,:,,/backends:cpu:";
 
   cache.parse_put(pub_token);
   EXPECT_EQ(sub1_count, 0);

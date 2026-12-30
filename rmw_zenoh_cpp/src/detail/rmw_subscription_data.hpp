@@ -124,9 +124,6 @@ public:
   // Check if this SubscriptionData is shutdown.
   bool is_shutdown() const;
 
-  // Return the number of discovered buffer-aware publishers.
-  size_t discovered_publishers_count() const;
-
   // Destructor.
   ~SubscriptionData();
 

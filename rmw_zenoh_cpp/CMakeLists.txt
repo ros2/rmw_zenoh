@@ -170,6 +170,7 @@ if(BUILD_TESTING)
     src/detail/logging.cpp
     src/detail/qos.cpp
     src/detail/simplified_xxhash3.cpp
+    src/rmw_qos.cpp
   )
   target_include_directories(test_graph_cache PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
   target_link_libraries(test_graph_cache
