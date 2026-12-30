@@ -76,4 +76,13 @@ AttachmentData::AttachmentData(const zenoh::Bytes & bytes)
   this->source_timestamp_ = deserializer.deserialize<int64_t>();
   this->source_gid_ = deserializer.deserialize<std::array<uint8_t, RMW_GID_STORAGE_SIZE>>();
 }
+
+std::optional<AttachmentData> AttachmentData::create(const zenoh::Bytes & bytes)
+{
+  try {
+    return std::optional<AttachmentData>(std::in_place, bytes);
+  } catch (const zenoh::ZException &) {
+    return std::nullopt;
+  }
+}
 }  // namespace rmw_zenoh_cpp

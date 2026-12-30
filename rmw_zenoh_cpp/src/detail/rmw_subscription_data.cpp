@@ -422,12 +422,19 @@ bool SubscriptionData::init()
         }
         auto attachment_value = attachment.value();
 
-        AttachmentData attachment_data(attachment_value);
+        auto attachment_data = AttachmentData::create(attachment_value);
+        if (!attachment_data.has_value()) {
+          RMW_ZENOH_LOG_ERROR_NAMED(
+            "rmw_zenoh_cpp",
+            "Unable to deserialize attachment for topic '%s'",
+            std::string(sample.get_keyexpr().as_string_view()).c_str());
+          return;
+        }
         sub_data->add_new_message(
           std::make_unique<SubscriptionData::Message>(
             sample.get_payload(),
             get_system_time_in_ns(),
-            std::move(attachment_data)),
+            std::move(attachment_data.value())),
           std::string(sample.get_keyexpr().as_string_view()));
       };
     sub_ = context_impl->session()->ext().declare_advanced_subscriber(
@@ -778,7 +785,15 @@ SubscriptionData::create_subscription_endpoint(
         return;
       }
 
-      AttachmentData attachment_data(attachment.value());
+      auto attachment_data = AttachmentData::create(attachment.value());
+      if (!attachment_data.has_value()) {
+        RMW_ZENOH_ROSIDL_BUFFER_LOG_ERROR_NAMED(
+          "rmw_zenoh_cpp",
+          "Unable to deserialize attachment for topic '%s'",
+          std::string(sample.get_keyexpr().as_string_view()).c_str());
+        return;
+      }
+      auto & attachment_value = attachment_data.value();
 
       // For the shared accelerated channel, resolve the sending publisher's
       // endpoint info by looking up its GID from the attachment.  This lets
@@ -787,7 +802,7 @@ SubscriptionData::create_subscription_endpoint(
       std::optional<EndpointInfoStorage> resolved_endpoint_info = ep->publisher_info;
       if (ep->is_accelerated) {
         resolved_endpoint_info = sub_data->lookup_publisher_endpoint_info(
-          attachment_data.copy_gid());
+          attachment_value.copy_gid());
         if (!resolved_endpoint_info.has_value()) {
           // Publisher liveliness discovery may not have caught up yet.  Fall
           // back to a minimal endpoint_info populated with only the GID so
@@ -796,7 +811,7 @@ SubscriptionData::create_subscription_endpoint(
           EndpointInfoStorage minimal;
           minimal.info = rmw_get_zero_initialized_topic_endpoint_info();
           minimal.info.endpoint_type = RMW_ENDPOINT_PUBLISHER;
-          const auto gid_bytes = attachment_data.copy_gid();
+          const auto gid_bytes = attachment_value.copy_gid();
           std::memcpy(
             minimal.info.endpoint_gid, gid_bytes.data(), RMW_GID_STORAGE_SIZE);
           resolved_endpoint_info = std::move(minimal);
@@ -807,7 +822,7 @@ SubscriptionData::create_subscription_endpoint(
         std::make_unique<SubscriptionData::Message>(
           sample.get_payload(),
           get_system_time_in_ns(),
-          std::move(attachment_data),
+          std::move(attachment_value),
           std::move(resolved_endpoint_info)),
         std::string(sample.get_keyexpr().as_string_view()));
     };

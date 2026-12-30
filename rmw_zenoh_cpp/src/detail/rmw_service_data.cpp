@@ -331,19 +331,23 @@ rmw_ret_t ServiceData::take_request(
     return RMW_RET_ERROR;
   }
 
-  rmw_zenoh_cpp::AttachmentData attachment(std::move(
-      loaned_query.get_attachment().value().get()));
+  auto attachment = rmw_zenoh_cpp::AttachmentData::create(
+    loaned_query.get_attachment().value().get());
+  if (!attachment.has_value()) {
+    RMW_SET_ERROR_MSG("could not deserialize attachment");
+    return RMW_RET_ERROR;
+  }
 
-  request_header->request_id.sequence_number = attachment.sequence_number();
+  request_header->request_id.sequence_number = attachment->sequence_number();
   if (request_header->request_id.sequence_number < 0) {
     RMW_SET_ERROR_MSG("Failed to get sequence_number from client call attachment");
     return RMW_RET_ERROR;
   }
 
-  std::array<uint8_t, RMW_GID_STORAGE_SIZE> writer_guid = attachment.copy_gid();
+  std::array<uint8_t, RMW_GID_STORAGE_SIZE> writer_guid = attachment->copy_gid();
   memcpy(request_header->request_id.writer_guid, writer_guid.data(), RMW_GID_STORAGE_SIZE);
 
-  request_header->source_timestamp = attachment.source_timestamp();
+  request_header->source_timestamp = attachment->source_timestamp();
   if (request_header->source_timestamp < 0) {
     RMW_SET_ERROR_MSG("Failed to get source_timestamp from client call attachment");
     return RMW_RET_ERROR;
