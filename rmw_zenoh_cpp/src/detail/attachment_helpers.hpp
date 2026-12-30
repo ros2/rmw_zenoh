@@ -17,6 +17,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 
 #include <zenoh.hxx>
 
@@ -35,6 +36,8 @@ public:
 
   explicit AttachmentData(const zenoh::Bytes & bytes);
   explicit AttachmentData(AttachmentData && data);
+
+  static std::optional<AttachmentData> create(const zenoh::Bytes & bytes);
 
   int64_t sequence_number() const;
   int64_t source_timestamp() const;
