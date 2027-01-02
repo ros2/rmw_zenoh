@@ -167,6 +167,9 @@ private:
   // Discovery callback for Buffer-aware subscriptions.
   void on_publisher_discovered(const liveliness::Entity & entity);
 
+  // Removal callback for Buffer-aware subscriptions: forget a publisher that left.
+  void on_publisher_removed(const liveliness::Entity & entity);
+
   // Create a subscription endpoint for a specific key (caller must hold mutex_).
   void create_subscription_for_key(
     const std::string & key,
